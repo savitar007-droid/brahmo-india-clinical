@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --clinical-bg: #0a0e1a;
+  --clinical-card: #0f1629;
+  --clinical-border: #1a2540;
+  --clinical-muted: #1e2d4a;
+  --clinical-text: #ccd6f6;
+  --clinical-dim: #8892b0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--clinical-bg);
+  color: var(--clinical-text);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--clinical-bg); }
+::-webkit-scrollbar-thumb { background: var(--clinical-border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #2a3d60; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #1a2540 25%, #2a3d60 50%, #1a2540 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+/* Grid background */
+.bg-grid {
+  background-image: radial-gradient(circle, #1a2540 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Line clamp */
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
