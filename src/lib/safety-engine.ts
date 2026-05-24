@@ -1,8 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - Safety Engine
-// Detects: drug interactions, renal dosing, HF contraindications,
-// hyperkalemia, hypoglycemia risks, CHA₂DS₂-VASc, allergy blocks
-// ============================================================
+
 
 import type {
   Patient,
@@ -13,7 +9,7 @@ import type {
 import { DRUGS } from "@/data/drugs";
 import { DRUG_INTERACTIONS } from "@/data/interactions";
 
-// ─── CHA₂DS₂-VASc Score Calculator ─────────────────────────
+
 export function calculateCHADSVASc(patient: Patient): {
   score: number;
   breakdown: Record<string, number>;
@@ -23,7 +19,6 @@ export function calculateCHADSVASc(patient: Patient): {
   const breakdown: Record<string, number> = {};
   let score = 0;
 
-  // C - Congestive Heart Failure
   if (
     patient.comorbidities.some((c) =>
       c.toLowerCase().includes("heart failure") ||
@@ -35,7 +30,6 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 1;
   }
 
-  // H - Hypertension
   if (
     patient.comorbidities.some((c) =>
       c.toLowerCase().includes("hypertension") ||
@@ -46,7 +40,7 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 1;
   }
 
-  // A₂ - Age ≥75
+
   if (patient.age >= 75) {
     breakdown["Age ≥75"] = 2;
     score += 2;
@@ -55,7 +49,7 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 1;
   }
 
-  // D - Diabetes
+
   if (
     patient.comorbidities.some((c) =>
       c.toLowerCase().includes("diabetes") || c.toLowerCase().includes("t2dm")
@@ -67,7 +61,7 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 1;
   }
 
-  // S₂ - Stroke/TIA
+
   if (
     patient.history.some((h) =>
       h.toLowerCase().includes("stroke") ||
@@ -79,7 +73,6 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 2;
   }
 
-  // V - Vascular disease
   if (
     patient.history.some((h) =>
       h.toLowerCase().includes("mi") ||
@@ -97,7 +90,7 @@ export function calculateCHADSVASc(patient: Patient): {
     score += 1;
   }
 
-  // Sc - Sex category (female)
+
   if (patient.gender === "female") {
     breakdown["Female Sex"] = 1;
     score += 1;
@@ -122,7 +115,7 @@ export function calculateCHADSVASc(patient: Patient): {
   return { score, breakdown, risk, anticoagulationRecommended };
 }
 
-// ─── Normalize medication name to drug ID ───────────────────
+
 function normalizeDrugId(medName: string): string {
   const lower = medName.toLowerCase();
   if (lower.includes("metformin")) return "metformin";
@@ -158,7 +151,7 @@ function normalizeDrugId(medName: string): string {
   return lower.split(" ")[0];
 }
 
-// ─── Main Safety Check Function ─────────────────────────────
+
 export function runSafetyCheck(patient: Patient): SafetyCheckResult {
   const findings: SafetyFinding[] = [];
   const blockedDrugs: string[] = [];
@@ -178,7 +171,6 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     c.toLowerCase().includes(" af")
   );
 
-  // ── 1. Pioglitazone in Heart Failure ────────────────────
   if (hasHF && drugIds.includes("pioglitazone")) {
     findings.push({
       id: "sf_pio_hf",
@@ -195,7 +187,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     blockedDrugs.push("pioglitazone");
   }
 
-  // ── 2. Glimepiride in Heart Failure ─────────────────────
+
   if (hasHF && drugIds.includes("glimepiride")) {
     findings.push({
       id: "sf_glim_hf",
@@ -211,7 +203,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     });
   }
 
-  // ── 3. Metformin Renal Dosing ────────────────────────────
+
   if (egfr !== undefined && drugIds.includes("metformin")) {
     if (egfr < 30) {
       findings.push({
@@ -241,7 +233,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     }
   }
 
-  // ── 4. Glimepiride in CKD ────────────────────────────────
+
   if (egfr !== undefined && egfr < 45 && drugIds.includes("glimepiride")) {
     findings.push({
       id: "sf_glim_ckd",
@@ -257,7 +249,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     blockedDrugs.push("glimepiride");
   }
 
-  // ── 5. Hyperkalemia Risk ─────────────────────────────────
+
   const hasACEiorARB =
     drugIds.includes("ramipril") ||
     drugIds.includes("enalapril") ||
@@ -294,7 +286,6 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     }
   }
 
-  // ── 6. Hypoglycemia Risk — Occupational ─────────────────
   if (drugIds.includes("glimepiride") || drugIds.includes("glipizide")) {
     const isDriver =
       patient.social_context.toLowerCase().includes("driver") ||
@@ -329,7 +320,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     }
   }
 
-  // ── 7. Allergy Hard Block — Penicillin ───────────────────
+
   const hasPenicillinAllergy =
     patient.social_context.toLowerCase().includes("penicillin") ||
     patient.history.some((h) => h.toLowerCase().includes("penicillin"));
@@ -349,7 +340,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     });
   }
 
-  // ── 8. Drug Interaction Detection ───────────────────────
+
   const detectedInteractions = DRUG_INTERACTIONS.filter(
     (i) =>
       drugIds.includes(i.drug_a) &&
@@ -377,7 +368,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     });
   });
 
-  // ── 9. CHA₂DS₂-VASc for AF patients ─────────────────────
+
   let chadsVascScore: number | undefined;
   let chadsVascRisk: string | undefined;
   let anticoagulationRecommended: boolean | undefined;
@@ -408,7 +399,7 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     }
   }
 
-  // ── 10. STEMI Emergency Protocol ─────────────────────────
+
   if (patient.scenario_tag === "ACUTE_STEMI") {
     findings.push({
       id: "sf_stemi_protocol",
@@ -422,7 +413,6 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     });
   }
 
-  // ── 11. Rosuvastatin Renal Dose ──────────────────────────
   if (egfr !== undefined && egfr < 30 && drugIds.includes("rosuvastatin")) {
     findings.push({
       id: "sf_rosuvastatin_renal",
@@ -436,7 +426,6 @@ export function runSafetyCheck(patient: Patient): SafetyCheckResult {
     });
   }
 
-  // ── Determine Overall Risk ───────────────────────────────
   const hasCritical = findings.some(
     (f) => f.severity === "contraindication" || f.type === "stemi_protocol"
   );

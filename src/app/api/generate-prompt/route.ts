@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - /api/generate-prompt
-// Returns assembled RAG prompt for debugging/transparency
-// ============================================================
+
 
 import { NextRequest, NextResponse } from "next/server";
 import type { Patient } from "@/types";

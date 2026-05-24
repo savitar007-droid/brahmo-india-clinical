@@ -1,7 +1,3 @@
-// ============================================================
-// BRAHMO India Clinical AI - /api/analyze
-// Main clinical analysis endpoint with full RAG injection
-// ============================================================
 
 import { NextRequest, NextResponse } from "next/server";
 import type { AnalyzeRequest, AnalyzeResponse, ClinicalAnalysis } from "@/types";
@@ -27,13 +23,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── Step 1: Run safety engine (synchronous, no AI needed) ──
     const safetyResult = runSafetyCheck(patient);
 
-    // ── Step 2: Build RAG prompt context ──────────────────────
+
     const promptContext = buildPromptContext(patient);
 
-    // ── Step 3: Call AI with full India RAG context ───────────
+
     const indiaPrompt = composeIndiaClinicalPrompt(promptContext);
     const indiaSystemPrompt = buildIndiaSystemPrompt();
 
@@ -59,7 +54,6 @@ export async function POST(req: NextRequest) {
       ...analysisRaw,
     };
 
-    // ── Step 4: Optional generic comparison ───────────────────
     let comparison = undefined;
     if (include_comparison) {
       const genericPrompt = composeGenericPrompt(patient);

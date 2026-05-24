@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - AI Engine Abstraction Layer
-// Powered by Google Gemini
-// ============================================================
+
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
@@ -25,9 +22,6 @@ export interface BrahmoCallOptions {
   prompt: string;
   maxTokens?: number;
 }
-
-// Keep old interface name as alias so other files don't break
-
 
 export interface BrahmoResponse {
   content: string;

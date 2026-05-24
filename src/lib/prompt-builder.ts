@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - Modular Prompt Builder
-// RAG-style context injection for clinical AI calls
-// ============================================================
+
 
 import type {
   Patient,
@@ -18,7 +15,7 @@ import { getInteractionsForDrugs } from "@/data/interactions";
 import { HOSPITAL_CONTACTS } from "@/data/hospital";
 import { runSafetyCheck } from "@/lib/safety-engine";
 
-// ─── Build full prompt context via RAG-style retrieval ───────
+
 export function buildPromptContext(patient: Patient): PromptContext {
   const guidelines = getGuidelinesByCondition(patient.condition_category);
 
@@ -170,7 +167,6 @@ Your responses must:
 You are serving an attending physician. Be concise, clinical, and actionable.`;
 }
 
-// ─── Generic (Western) system prompt ─────────────────────────
 export function buildGenericSystemPrompt(): string {
   return `You are a general clinical AI assistant for physicians.
 
@@ -179,7 +175,7 @@ Recommend standard international drug classes without country-specific pricing o
 Provide clinical analysis based on evidence-based medicine from major international trials.`;
 }
 
-// ─── Full RAG prompt for India mode ──────────────────────────
+
 export function composeIndiaClinicalPrompt(ctx: PromptContext): string {
   return `
 === RETRIEVED CONTEXT (RAG INJECTION) ===
@@ -230,7 +226,6 @@ Generate a comprehensive India-specific clinical analysis. Return ONLY a JSON ob
 `.trim();
 }
 
-// ─── Generic comparison prompt ────────────────────────────────
 export function composeGenericPrompt(patient: Patient): string {
   return `
 === PATIENT CASE ===

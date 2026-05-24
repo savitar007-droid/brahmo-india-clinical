@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - /api/safety-check
-// Standalone safety engine endpoint
-// ============================================================
+
 
 import { NextRequest, NextResponse } from "next/server";
 import type { SafetyCheckRequest, SafetyCheckResult } from "@/types";

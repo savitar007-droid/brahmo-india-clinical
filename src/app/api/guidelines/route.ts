@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - /api/guidelines
-// Indian guideline retrieval endpoint
-// ============================================================
+
 
 import { NextRequest, NextResponse } from "next/server";
 import type { GuidelinesRequest, GuidelinesResponse } from "@/types";

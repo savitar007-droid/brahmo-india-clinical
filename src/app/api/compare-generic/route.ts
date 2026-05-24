@@ -1,7 +1,4 @@
-// ============================================================
-// BRAHMO India Clinical AI - /api/compare-generic
-// Side-by-side generic vs India-specific comparison
-// ============================================================
+
 
 import { NextRequest, NextResponse } from "next/server";
 import type { Patient, ComparisonResult } from "@/types";
@@ -26,7 +23,7 @@ export async function POST(req: NextRequest) {
     const safetyResult = runSafetyCheck(patient);
     const promptContext = buildPromptContext(patient);
 
-    // Run both in parallel for speed
+
     const [genericResult, indiaResult] = await Promise.all([
       callAI({
         system: buildGenericSystemPrompt(),
